@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="description" content="Interactive exterior 3D model of Parijat House.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Parijat House 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+<style>
+/* Layout: one big model stage, a slim title bar above, view chips + spec strip below. Plaster white, charcoal, copper LED accent. */
+:root { color-scheme: light;
+  --bg: #f3f3f1;
+  --stage: #e6e6e2;
+  --fg: #1d1e1f;
+  --muted: #64676a;
+  --line: #d4d4cf;
+  --chip: #ffffff;
+  --accent: #b8662b;          /* copper LED groove */
+  --accent-fg: #ffffff;
+  --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #161718; --stage: #1f2021; --fg: #ececea; --muted: #a2a5a8; --line: #313335; --chip: #242628;
+  --accent: #e08a4c; --accent-fg: #161718; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #161718; --stage: #1f2021; --fg: #ececea; --muted: #a2a5a8; --line: #313335; --chip: #242628;
+  --accent: #e08a4c; --accent-fg: #161718; color-scheme: dark }
+
+body { background: var(--bg); color: var(--fg); font-family: var(--body); line-height: 1.5; }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 20px 32px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 16px; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 20px; }
+h1 { font-family: var(--display); font-weight: 800; font-size: clamp(1.6rem, 3.4vw, 2.4rem); letter-spacing: -0.01em;
+  margin: 0; text-wrap: balance; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+h1 .dev { font-family: "Kohinoor Devanagari", "Noto Sans Devanagari", "Mangal", var(--body); font-weight: 600; color: var(--accent); }
+.sub { color: var(--muted); font-size: 0.95rem; margin: 0; }
+
+.stage { position: relative; background: var(--stage); border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+  height: min(72vh, 760px); min-height: 380px; }
+model-viewer { width: 100%; height: 100%; --poster-color: transparent; background: transparent; }
+model-viewer::part(default-progress-bar) { background: var(--accent); height: 3px; }
+.hint { position: absolute; left: 12px; bottom: 12px; font-family: var(--mono); font-size: 0.72rem; color: var(--muted);
+  background: color-mix(in srgb, var(--chip) 85%, transparent); border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px;
+  pointer-events: none; max-width: calc(100% - 24px); }
+.tools { position: absolute; right: 12px; top: 12px; display: flex; gap: 8px; }
+
+.views { display: flex; flex-wrap: wrap; gap: 8px; }
+button { font: 500 0.88rem/1 var(--body); color: var(--fg); background: var(--chip); border: 1px solid var(--line);
+  border-radius: 999px; padding: 9px 14px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.label { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+  align-self: center; margin-right: 4px; }
+
+.specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1px; background: var(--line);
+  border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.spec { background: var(--bg); padding: 12px 14px; min-width: 0; }
+.spec dt { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.spec dd { margin: 2px 0 0; font-size: 0.92rem; }
+.note { color: var(--muted); font-size: 0.8rem; margin: 0; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+<style>body{margin:0}</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <h1>Parijat House <span class="dev" lang="hi">पारिजात</span></h1>
+    <p class="sub">G+1 home with terrace · exterior 3D model, Dec 2026</p>
+  </header>
+
+  <div class="stage">
+    <model-viewer id="mv" src="parijat_house.glb" poster="poster.jpg" alt="Exterior 3D model of Parijat House: white plaster facade with a curved feature wall, gallery, line-panel tower and terrace pergola"
+      camera-controls touch-action="pan-y" shadow-intensity="0.9" shadow-softness="0.8" exposure="1.05"
+      environment-image="neutral" tone-mapping="neutral"
+      camera-orbit="135deg 78deg 26m" field-of-view="32deg" min-camera-orbit="auto 5deg 2m" max-camera-orbit="auto 100deg 60m"
+      interaction-prompt="none" loading="eager">
+    </model-viewer>
+    <div class="tools">
+      <button id="spin" type="button" aria-pressed="false">Auto-rotate</button>
+    </div>
+    <div class="hint">Drag to orbit · scroll or pinch to zoom · right-drag or two fingers to pan</div>
+  </div>
+
+  <div class="views" role="group" aria-label="Camera views">
+    <span class="label">Views</span>
+    <button type="button" data-orbit="180deg 82deg 24m" data-target="auto">Front (road)</button>
+    <button type="button" data-orbit="135deg 78deg 26m" data-target="auto" aria-pressed="true">NE corner</button>
+    <button type="button" data-orbit="225deg 80deg 26m" data-target="auto">NW corner</button>
+    <button type="button" data-orbit="20deg 80deg 26m" data-target="auto">Back garden</button>
+    <button type="button" data-orbit="150deg 38deg 30m" data-target="auto">Aerial</button>
+    <button type="button" data-orbit="90deg 30deg 12m" data-target="3.2m 6.9m 5.6m">Terrace</button>
+    <button type="button" data-orbit="200deg 88deg 9m" data-target="4.5m 4.6m 0m">Gallery close-up</button>
+  </div>
+
+  <dl class="specs">
+    <div class="spec"><dt>Facade</dt><dd>Warm white render, black frames, slate strips</dd></div>
+    <div class="spec"><dt>Feature tower</dt><dd>White panels, dark line grooves, amber LEDs</dd></div>
+    <div class="spec"><dt>Planters</dt><dd>Gallery, hall, Bedroom 1 and kitchen window box</dd></div>
+    <div class="spec"><dt>Terrace</dt><dd>Steel pergola, light stair room, 2 × 500 L tanks</dd></div>
+  </dl>
+  <p class="note">Exterior only, simplified for the web: textures are shown as flat colours and night lighting is not included.</p>
+</div>
+
+<script>
+(function () {
+  var mv = document.getElementById('mv');
+  var btns = Array.prototype.slice.call(document.querySelectorAll('.views button'));
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      btns.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+      mv.cameraTarget = b.dataset.target;
+      mv.cameraOrbit = b.dataset.orbit;
+      mv.fieldOfView = '32deg';
+    });
+  });
+  var spin = document.getElementById('spin');
+  spin.addEventListener('click', function () {
+    var on = !mv.hasAttribute('auto-rotate');
+    if (on) mv.setAttribute('auto-rotate', ''); else mv.removeAttribute('auto-rotate');
+    spin.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+})();
+</script>
+
+</body>
+</html>
