@@ -1,24 +1,17 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="description" content="Interactive exterior 3D model of Parijat House.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Interactive exterior 3D model of Parijat House, with live night lighting.">
+<meta charset="utf-8">
 <title>Parijat House 3D</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
 <style>
-/* Layout: one big model stage, a slim title bar above, view chips + spec strip below. Plaster white, charcoal, copper LED accent. */
-:root { color-scheme: light;
-  --bg: #f3f3f1;
-  --stage: #e6e6e2;
-  --fg: #1d1e1f;
-  --muted: #64676a;
-  --line: #d4d4cf;
-  --chip: #ffffff;
-  --accent: #b8662b;          /* copper LED groove */
-  --accent-fg: #ffffff;
+/* Layout: one big 3D stage, a slim title bar above, view chips + spec strip below. Plaster white, charcoal, copper LED accent. */
+:root {
+  --bg: #f3f3f1; --stage: #e6e6e2; --fg: #1d1e1f; --muted: #64676a; --line: #d4d4cf; --chip: #ffffff;
+  --accent: #b8662b; --accent-fg: #ffffff;
   --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
   --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
@@ -29,7 +22,6 @@
 :root[data-theme="dark"] {
   --bg: #161718; --stage: #1f2021; --fg: #ececea; --muted: #a2a5a8; --line: #313335; --chip: #242628;
   --accent: #e08a4c; --accent-fg: #161718; color-scheme: dark }
-
 body { background: var(--bg); color: var(--fg); font-family: var(--body); line-height: 1.5; }
 .wrap { max-width: 1240px; margin: 0 auto; padding-block: 20px 32px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
@@ -39,39 +31,37 @@ h1 { font-family: var(--display); font-weight: 800; font-size: clamp(1.6rem, 3.4
   margin: 0; text-wrap: balance; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 h1 .dev { font-family: "Kohinoor Devanagari", "Noto Sans Devanagari", "Mangal", var(--body); font-weight: 600; color: var(--accent); }
 .sub { color: var(--muted); font-size: 0.95rem; margin: 0; }
-
 .stage { position: relative; background: var(--stage); border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
-  height: min(72vh, 760px); min-height: 380px; }
-model-viewer { width: 100%; height: 100%; --poster-color: transparent; background: transparent; }
-model-viewer::part(default-progress-bar) { background: var(--accent); height: 3px; }
+  height: min(72vh, 760px); min-height: 380px; max-width: 100%; }
+.stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.poster { position: absolute; inset: 0; background: center / cover no-repeat; transition: opacity .6s; pointer-events: none; }
+.poster.gone { opacity: 0; }
+.bar { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: var(--accent); transition: width .2s, opacity .4s; }
 .hint { position: absolute; left: 12px; bottom: 12px; font-family: var(--mono); font-size: 0.72rem; color: var(--muted);
   background: color-mix(in srgb, var(--chip) 85%, transparent); border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px;
   pointer-events: none; max-width: calc(100% - 24px); }
 .tools { position: absolute; right: 12px; top: 12px; left: 12px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
-
 .views { display: flex; flex-wrap: wrap; gap: 8px; }
 button { font: 500 0.88rem/1 var(--body); color: var(--fg); background: var(--chip); border: 1px solid var(--line);
   border-radius: 999px; padding: 9px 14px; cursor: pointer; }
 button:hover { border-color: var(--accent); }
 button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--chip); }
+.seg button { border: 0; border-radius: 0; }
+.stage.night { border-color: #26324a; }
+.stage.night .hint { color: #aab4c8; background: rgba(12,17,28,.75); border-color: #26324a; }
+.stage.night .tools button, .stage.night .seg { background: rgba(20,27,42,.9); color: #e6eaf2; border-color: #33405c; }
+.stage.night .tools button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
 .label { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
   align-self: center; margin-right: 4px; }
-
 .specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1px; background: var(--line);
-  border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin: 0; }
 .spec { background: var(--bg); padding: 12px 14px; min-width: 0; }
 .spec dt { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .spec dd { margin: 2px 0 0; font-size: 0.92rem; }
 .note { color: var(--muted); font-size: 0.8rem; margin: 0; }
-
-.stage.night { background: radial-gradient(120% 90% at 50% 0%, #1b2640 0%, #0b1019 70%); border-color: #26324a; }
-.stage.night .hint { color: #aab4c8; background: rgba(12,17,28,.75); border-color: #26324a; }
-.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--chip); }
-.seg button { border: 0; border-radius: 0; }
-.stage.night .tools button, .stage.night .seg { background: rgba(20,27,42,.9); color: #e6eaf2; border-color: #33405c; }
-.stage.night .tools button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
-@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+.err { position: absolute; inset: auto 12px 52px 12px; color: #fff; background: #8a2b1d; border-radius: 8px; padding: 8px 10px; font-size: .85rem; }
 </style>
 <style>body{margin:0}</style>
 </head>
@@ -83,13 +73,8 @@ button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg)
     <p class="sub">G+1 home with terrace · exterior 3D model, Dec 2026</p>
   </header>
 
-  <div class="stage">
-    <model-viewer id="mv" src="parijat_house.glb" poster="poster.jpg" alt="Exterior 3D model of Parijat House: white plaster facade with a curved feature wall, gallery, line-panel tower and terrace pergola"
-      camera-controls touch-action="pan-y" shadow-intensity="0.9" shadow-softness="0.8" exposure="1.05"
-      environment-image="neutral" tone-mapping="neutral"
-      camera-orbit="135deg 78deg 26m" field-of-view="32deg" min-camera-orbit="auto 5deg 2m" max-camera-orbit="auto 100deg 60m"
-      interaction-prompt="none" loading="eager">
-    </model-viewer>
+  <div class="stage" id="stage">
+    <div class="poster" id="poster" style="background-image:url('poster.jpg')"></div>
     <div class="tools">
       <div class="seg" role="group" aria-label="Time of day">
         <button id="day" type="button" aria-pressed="true">Day</button>
@@ -99,78 +84,203 @@ button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg)
       <button id="spin" type="button" aria-pressed="false">Auto-rotate</button>
     </div>
     <div class="hint">Drag to orbit · scroll or pinch to zoom · right-drag or two fingers to pan</div>
+    <div class="bar" id="bar"></div>
   </div>
 
   <div class="views" role="group" aria-label="Camera views">
     <span class="label">Views</span>
-    <button type="button" data-orbit="180deg 82deg 24m" data-target="auto">Front (road)</button>
-    <button type="button" data-orbit="135deg 78deg 26m" data-target="auto" aria-pressed="true">NE corner</button>
-    <button type="button" data-orbit="225deg 80deg 26m" data-target="auto">NW corner</button>
-    <button type="button" data-orbit="20deg 80deg 26m" data-target="auto">Back garden</button>
-    <button type="button" data-orbit="150deg 38deg 30m" data-target="auto">Aerial</button>
-    <button type="button" data-orbit="90deg 30deg 12m" data-target="3.2m 6.9m 5.6m">Terrace</button>
-    <button type="button" data-orbit="200deg 88deg 9m" data-target="4.5m 4.6m 0m">Gallery close-up</button>
+    <button type="button" data-view="180,82,24">Front (road)</button>
+    <button type="button" data-view="135,78,26" aria-pressed="true">NE corner</button>
+    <button type="button" data-view="225,80,26">NW corner</button>
+    <button type="button" data-view="20,80,26">Back garden</button>
+    <button type="button" data-view="150,38,30">Aerial</button>
+    <button type="button" data-view="90,30,12" data-target="3.2,6.9,5.6">Terrace</button>
+    <button type="button" data-view="200,88,9" data-target="4.5,4.6,0">Gallery close-up</button>
   </div>
 
   <dl class="specs">
     <div class="spec"><dt>Facade</dt><dd>Warm white render, black frames, slate strips</dd></div>
     <div class="spec"><dt>Feature tower</dt><dd>White panels, dark line grooves, amber LEDs</dd></div>
-    <div class="spec"><dt>Planters</dt><dd>Gallery, hall, Bedroom 1 and kitchen window box</dd></div>
+    <div class="spec"><dt>Lighting</dt><dd>31 exterior fittings: grazers, wall washers, LED strips, step lights</dd></div>
     <div class="spec"><dt>Terrace</dt><dd>Steel pergola, light stair room, 2 × 500 L tanks</dd></div>
   </dl>
-  <p class="note">Exterior only, simplified for the web: textures are shown as flat colours and the night view is a lighting preview.</p>
+  <p class="note">Exterior only, simplified for the web: textures are shown as flat colours. Night lighting is live, so it is softer than the Blender renders.</p>
 </div>
 
-<script>
-(function () {
-  var mv = document.getElementById('mv');
-  var btns = Array.prototype.slice.call(document.querySelectorAll('.views button'));
-  btns.forEach(function (b) {
-    b.addEventListener('click', function () {
-      btns.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
-      mv.cameraTarget = b.dataset.target;
-      mv.cameraOrbit = b.dataset.orbit;
-      mv.fieldOfView = '32deg';
-    });
-  });
-  // ---- day / night + lights (glowing LED, lantern and step-light materials from the model) ----
-  var stage = document.querySelector('.stage');
-  var GLOW = ['Light_Warm', 'Light_Fixture_Glow', 'Light_Wing_LED', 'Light_Warm_Strip', 'Tower_K_Groove_LED', 'Bulb'];
-  var orig = {}; var night = false; var lightsOn = true;
-  function mats() { return (mv.model && mv.model.materials) ? mv.model.materials : []; }
-  function apply() {
-    mats().forEach(function (m) { try {                 // skip materials no visible part uses (not loaded)
-      if (GLOW.indexOf(m.name) >= 0) {
-        if (!orig[m.name]) orig[m.name] = { f: m.emissiveFactor.slice(), s: m.emissiveStrength };
-        var o = orig[m.name];
-        m.setEmissiveFactor(lightsOn ? o.f : [0, 0, 0]);
-        if (m.setEmissiveStrength) m.setEmissiveStrength(lightsOn ? o.s * (night ? 2.2 : 1) : 0);
-      } else if (m.name === 'Curtain_Sheer') {        // rooms lit behind the curtains at night
-        var on = night && lightsOn;
-        m.setEmissiveFactor(on ? [1.0, 0.72, 0.42] : [0, 0, 0]);
-        if (m.setEmissiveStrength) m.setEmissiveStrength(on ? 3.2 : 0);
-      }
-    } catch (e) { /* unused material */ } });
-    mv.exposure = night ? 0.14 : 1.05;
-    mv.shadowIntensity = night ? 0.35 : 0.9;
-    stage.classList.toggle('night', night);
-    document.getElementById('day').setAttribute('aria-pressed', night ? 'false' : 'true');
-    document.getElementById('night').setAttribute('aria-pressed', night ? 'true' : 'false');
-    var lb = document.getElementById('lights');
-    lb.setAttribute('aria-pressed', lightsOn ? 'true' : 'false'); lb.textContent = lightsOn ? 'Lights on' : 'Lights off';
-  }
-  mv.addEventListener('load', apply);
-  document.getElementById('day').addEventListener('click', function () { night = false; apply(); });
-  document.getElementById('night').addEventListener('click', function () { night = true; apply(); });
-  document.getElementById('lights').addEventListener('click', function () { lightsOn = !lightsOn; apply(); });
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
-  var spin = document.getElementById('spin');
-  spin.addEventListener('click', function () {
-    var on = !mv.hasAttribute('auto-rotate');
-    if (on) mv.setAttribute('auto-rotate', ''); else mv.removeAttribute('auto-rotate');
-    spin.setAttribute('aria-pressed', on ? 'true' : 'false');
+const MODEL = 'parijat_house.glb';
+const stage = document.getElementById('stage');
+const W = () => stage.clientWidth, H = () => stage.clientHeight;
+
+// ---------- renderer / scene ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+renderer.setSize(W(), H());
+renderer.toneMapping = THREE.AgXToneMapping;           // same family as Blender's view transform
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+stage.prepend(renderer.domElement);
+RectAreaLightUniformsLib.init();
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(32, W() / H(), 0.1, 400);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.minDistance = 2; controls.maxDistance = 70;
+controls.maxPolarAngle = THREE.MathUtils.degToRad(92); controls.autoRotateSpeed = 0.6;
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+const dayEnv = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+
+const ground = new THREE.Mesh(new THREE.CircleGeometry(60, 64),
+  new THREE.MeshStandardMaterial({ color: 0xbdbab4, roughness: 1 }));
+ground.rotation.x = -Math.PI / 2; ground.position.y = -0.005; ground.receiveShadow = true; scene.add(ground);
+
+const sun = new THREE.DirectionalLight(0xfff4e6, 2.6);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
+Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 80 });
+scene.add(sun, sun.target);
+const hemi = new THREE.HemisphereLight(0x2a3a66, 0x0c0d10, 0.0); scene.add(hemi);
+
+// ---------- post: bloom glow for the LEDs at night ----------
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(W(), H()), 0.35, 0.15, 4.0);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+// ---------- state ----------
+let night = false, lightsOn = true, model = null;
+const glowMats = [];            // [material, original emissiveIntensity]
+let curtainMat = null;
+const fittings = [];            // live lamps rebuilt from Blender: [light, baseIntensity]
+
+function applyMode() {
+  const lit = lightsOn;
+  scene.environment = dayEnv;
+  scene.environmentIntensity = night ? 0.025 : 1.0;          // r160: Scene.environmentIntensity is r163+, so also scale per material below
+  scene.background = new THREE.Color(night ? 0x0b1220 : 0xdedcd7);
+  sun.visible = !night; sun.position.set(14, 22, -10); sun.target.position.set(3, 3, 3.5);
+  hemi.intensity = night ? 0.35 : 0.0;
+  ground.material.envMapIntensity = night ? 0.025 : 1.0;
+  ground.material.color.set(night ? 0x8d8a85 : 0xbdbab4);
+  renderer.toneMappingExposure = night ? 1.0 : 1.0;
+  bloom.enabled = night && lit;
+  for (const [m, base] of glowMats) m.emissiveIntensity = lit ? base * (night ? 1.0 : 0.6) : 0;
+  if (curtainMat) { curtainMat.emissive.setRGB(1.0, 0.72, 0.42); curtainMat.emissiveIntensity = (night && lit) ? 0.9 : 0; }
+  for (const [l, base] of fittings) { l.visible = lit; l.intensity = base * (night ? 1 : 0.35); }
+  if (model) model.traverse(o => { if (o.isMesh && o.material) {
+    const ms = Array.isArray(o.material) ? o.material : [o.material];
+    for (const m of ms) if (m.envMapIntensity !== undefined) m.envMapIntensity = night ? 0.025 : 1.0;
+  }});
+  stage.classList.toggle('night', night);
+  setPressed('day', !night); setPressed('night', night);
+  const lb = document.getElementById('lights'); setPressed('lights', lit); lb.textContent = lit ? 'Lights on' : 'Lights off';
+}
+function setPressed(id, v) { document.getElementById(id).setAttribute('aria-pressed', v ? 'true' : 'false'); }
+
+// ---------- lamps (Blender watts -> three.js photometric units, matched to Cycles) ----------
+// point / spot: I = W / 4pi  (same irradiance falloff as Cycles); area: L = W / (pi * A)
+async function addFittings() {
+  let list = [];
+  try { list = await (await fetch('lights.json')).json(); } catch (e) { return; }
+  const K = 0.55;                                  // global calibration (tuned against the Blender dusk renders)
+  for (const r of list) {
+    const col = new THREE.Color(r.color[0], r.color[1], r.color[2]);
+    const p = new THREE.Vector3(...r.pos), d = new THREE.Vector3(...r.dir);
+    let l, base;
+    if (r.type === 'SPOT') {
+      base = K * r.watts / (4 * Math.PI);
+      l = new THREE.SpotLight(col, base, 0, r.angle, Math.min(1, r.blend + 0.05), 2);
+      l.position.copy(p); l.target.position.copy(p.clone().add(d)); scene.add(l.target);
+      if (r.watts >= 200) { l.castShadow = true; l.shadow.mapSize.set(1024, 1024); l.shadow.bias = -0.0005; l.shadow.camera.near = 0.05; }
+    } else if (r.type === 'POINT') {
+      base = K * r.watts / (4 * Math.PI);
+      l = new THREE.PointLight(col, base, 0, 2); l.position.copy(p);
+    } else if (r.type === 'AREA') {
+      const A = Math.max(r.width * r.height, 1e-4);
+      base = K * r.watts / (Math.PI * A);
+      l = new THREE.RectAreaLight(col, base, r.width, r.height);
+      l.position.copy(p); l.up.set(...r.up); l.lookAt(p.clone().add(d));
+    } else continue;
+    l.name = r.name; scene.add(l); fittings.push([l, base]);
+  }
+  applyMode();
+}
+
+// ---------- model ----------
+const bar = document.getElementById('bar');
+new GLTFLoader().load(MODEL, gltf => {
+  model = gltf.scene;
+  model.traverse(o => {
+    if (!o.isMesh) return;
+    o.castShadow = true; o.receiveShadow = true;
+    const ms = Array.isArray(o.material) ? o.material : [o.material];
+    for (const m of ms) {
+      if (!m) continue;
+      if (m.emissive && m.emissiveIntensity > 0 && (m.emissive.r + m.emissive.g + m.emissive.b) > 0.05 && !glowMats.some(g => g[0] === m))
+        glowMats.push([m, m.emissiveIntensity]);
+      if (m.name === 'Curtain_Sheer') curtainMat = m;
+      if (m.transmission > 0) { o.castShadow = false; }        // glass lets light through
+    }
   });
-})();
+  scene.add(model);
+  bar.style.width = '100%'; setTimeout(() => (bar.style.opacity = 0), 400);
+  document.getElementById('poster').classList.add('gone');
+  setView(135, 78, 26, null, true);
+  applyMode(); addFittings();
+}, e => { if (e.total) bar.style.width = (100 * e.loaded / e.total).toFixed(0) + '%'; },
+err => { const d = document.createElement('div'); d.className = 'err'; d.textContent = 'The 3D model could not load. Refresh the page to try again.'; stage.append(d); });
+
+// ---------- views: theta (deg from +z toward +x), phi (deg from up), radius ----------
+let center = new THREE.Vector3(3.2, 4.2, 3.6), anim = null;
+function setView(theta, phi, r, target, instant) {
+  const t = target ? new THREE.Vector3(...target) : center.clone();
+  const th = THREE.MathUtils.degToRad(theta), ph = THREE.MathUtils.degToRad(phi);
+  const pos = new THREE.Vector3(Math.sin(ph) * Math.sin(th), Math.cos(ph), Math.sin(ph) * Math.cos(th)).multiplyScalar(r).add(t);
+  if (instant) { camera.position.copy(pos); controls.target.copy(t); controls.update(); return; }
+  anim = { p0: camera.position.clone(), t0: controls.target.clone(), p1: pos, t1: t, s: performance.now(), d: 900 };
+}
+const vbtns = [...document.querySelectorAll('.views button')];
+vbtns.forEach(b => b.addEventListener('click', () => {
+  vbtns.forEach(o => o.setAttribute('aria-pressed', o === b ? 'true' : 'false'));
+  const [th, ph, r] = b.dataset.view.split(',').map(Number);
+  setView(th, ph, r, b.dataset.target ? b.dataset.target.split(',').map(Number) : null);
+}));
+document.getElementById('day').onclick = () => { night = false; applyMode(); };
+document.getElementById('night').onclick = () => { night = true; applyMode(); };
+document.getElementById('lights').onclick = () => { lightsOn = !lightsOn; applyMode(); };
+document.getElementById('spin').onclick = () => { controls.autoRotate = !controls.autoRotate; setPressed('spin', controls.autoRotate); };
+
+// ---------- loop ----------
+new ResizeObserver(() => {
+  renderer.setSize(W(), H()); composer.setSize(W(), H()); bloom.setSize(W(), H());
+  camera.aspect = W() / H(); camera.updateProjectionMatrix();
+}).observe(stage);
+const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+renderer.setAnimationLoop(() => {
+  if (anim) {
+    const k = Math.min(1, (performance.now() - anim.s) / anim.d), e = ease(k);
+    camera.position.lerpVectors(anim.p0, anim.p1, e); controls.target.lerpVectors(anim.t0, anim.t1, e);
+    if (k >= 1) anim = null;
+  }
+  controls.update();
+  if (bloom.enabled) composer.render(); else { renderer.render(scene, camera); }
+});
+applyMode();
 </script>
 
 </body>
