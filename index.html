@@ -266,10 +266,10 @@ model-viewer::part(default-progress-bar) {
   </header>
 
   <div class="stage">
-    <model-viewer id="mv" src="parijat_house.glb" poster="poster.jpg" alt="पारिजात — exterior 3D model of a G+1 home with terrace"
+    <model-viewer id="mv" src="parijat_house.glb?v=2026-12-22" poster="poster.jpg?v=2026-12-22" alt="पारिजात — exterior 3D model of a G+1 home with terrace"
       camera-controls touch-action="pan-y" shadow-intensity="0.9" shadow-softness="0.8" exposure="1.05"
       environment-image="neutral" tone-mapping="neutral"
-      camera-orbit="135deg 78deg 26m" field-of-view="32deg" min-camera-orbit="auto 5deg 2m" max-camera-orbit="auto 100deg 60m"
+      camera-target="3.1m 3.9m 3m" camera-orbit="135deg 78deg 26m" field-of-view="32deg" min-camera-orbit="auto 5deg 2m" max-camera-orbit="auto 100deg 60m"
       interaction-prompt="none" loading="eager">
     </model-viewer>
     <p class="hint">Drag to orbit · scroll to zoom · right-drag to pan</p>
@@ -278,24 +278,24 @@ model-viewer::part(default-progress-bar) {
   <footer class="bottom">
     <div class="views" role="group" aria-label="Camera views">
       <span class="label">Views</span>
-      <button type="button" data-orbit="180deg 82deg 24m" data-target="auto">Front</button>
-      <button type="button" data-orbit="135deg 78deg 26m" data-target="auto" aria-pressed="true">NE corner</button>
-      <button type="button" data-orbit="225deg 80deg 26m" data-target="auto">NW corner</button>
-      <button type="button" data-orbit="20deg 80deg 26m" data-target="auto">Back garden</button>
-      <button type="button" data-orbit="150deg 38deg 30m" data-target="auto">Aerial</button>
+      <button type="button" data-orbit="180deg 84deg 25m" data-target="3.1m 3.9m 3m">Front</button>
+      <button type="button" data-orbit="135deg 78deg 26m" data-target="3.1m 3.9m 3m" aria-pressed="true">NE corner</button>
+      <button type="button" data-orbit="215deg 80deg 26m" data-target="3.1m 3.9m 3m">Tower side</button>
+      <button type="button" data-orbit="20deg 80deg 26m" data-target="3.1m 3.9m 3m">Back garden</button>
+      <button type="button" data-orbit="150deg 38deg 30m" data-target="3.1m 3.9m 3m">Aerial</button>
       <button type="button" data-orbit="90deg 30deg 12m" data-target="3.2m 6.9m 5.6m">Terrace</button>
-      <button type="button" data-orbit="200deg 88deg 9m" data-target="4.5m 4.6m 0m">Gallery</button>
+      <button type="button" data-orbit="200deg 88deg 9m" data-target="4.7m 4.7m 0m">Balcony</button>
     </div>
 
     <div class="specs">
       <span class="label">Notes</span>
       <dl>
-        <div><dt>Facade</dt><dd>Warm white render, black frames, slate strips</dd></div>
-        <div><dt>Feature tower</dt><dd>White panels, dark line grooves, amber LEDs</dd></div>
-        <div><dt>Planters</dt><dd>Gallery, hall, Bedroom 1 and kitchen window box</dd></div>
-        <div><dt>Terrace</dt><dd>Steel pergola, light stair room, 2 × 500 L tanks</dd></div>
+        <div><dt>Facade</dt><dd>Warm white walls, charcoal name wall and bands, wood balcony ceiling</dd></div>
+        <div><dt>Feature tower</dt><dd>Light grey textured plaster, charcoal fin, jaali lit from behind</dd></div>
+        <div><dt>Planters</dt><dd>Green corner with climber, hall window, Bedroom 1 and kitchen</dd></div>
+        <div><dt>Terrace</dt><dd>Steel pergola, single steel rail, 2 × 500 L tanks</dd></div>
       </dl>
-      <p class="note">Exterior only. Flat colour materials for the web. Night is a lighting preview.</p>
+      <p class="note">Exterior only. Simplified materials for the web. Night is a lighting preview.</p>
     </div>
   </footer>
 </div>
@@ -304,17 +304,31 @@ model-viewer::part(default-progress-bar) {
 (function () {
   var mv = document.getElementById('mv');
   var btns = Array.prototype.slice.call(document.querySelectorAll('.views button'));
+  // step back on narrow (phone) screens so the whole house fits
+  function fit(orbit) {
+    var k = Math.min(1.7, Math.max(1, 1.08 * mv.parentElement.clientHeight / Math.max(1, mv.parentElement.clientWidth)));
+    return orbit.replace(/([\d.]+)m$/, function (_, d) { return (d * k).toFixed(1) + 'm'; });
+  }
+  mv.setAttribute('camera-orbit', fit(mv.getAttribute('camera-orbit')));
   btns.forEach(function (b) {
     b.addEventListener('click', function () {
       btns.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
       mv.cameraTarget = b.dataset.target;
-      mv.cameraOrbit = b.dataset.orbit;
+      mv.cameraOrbit = fit(b.dataset.orbit);
       mv.fieldOfView = '32deg';
     });
   });
 
   var stage = document.querySelector('.stage');
-  var GLOW = ['Light_Warm', 'Light_Fixture_Glow', 'Light_Wing_LED', 'Light_Warm_Strip', 'Tower_K_Groove_LED', 'Bulb'];
+  var GLOW = ['Light_Warm', 'Light_Fixture_Glow', 'Light_Fixture_Glow.001', 'Th_Black_LED.001', 'PL_Lens'];
+  // lit in the evening only: [colour, strength]
+  var EVENING = {
+    'TJ_Glow': [[1.0, 0.74, 0.46], 6],
+    'RL_LED': [[1.0, 0.78, 0.52], 9],
+    'CC_Name_Champagne': [[1.0, 0.84, 0.64], 7],
+    'Glass_Bronze_Tint': [[1.0, 0.60, 0.30], 3.2]
+  };
+  var WALL_GLOW = ['WEB_Petal_Glow', 'WEB_Roof_Glow'];   // light falling on the walls
   var orig = {};
   var night = false;
   var lightsOn = true;
@@ -329,10 +343,19 @@ model-viewer::part(default-progress-bar) {
           var o = orig[m.name];
           m.setEmissiveFactor(lightsOn ? o.f : [0, 0, 0]);
           if (m.setEmissiveStrength) m.setEmissiveStrength(lightsOn ? o.s * (night ? 2.2 : 1) : 0);
+        } else if (WALL_GLOW.indexOf(m.name) >= 0) {
+          var shine = night && lightsOn;
+          m.pbrMetallicRoughness.setBaseColorFactor([0, 0, 0, shine ? 1 : 0]);
+          m.setEmissiveFactor(shine ? [1.0, 0.74, 0.46] : [0, 0, 0]);
+          if (m.setEmissiveStrength) m.setEmissiveStrength(shine ? 6 : 0);
+        } else if (EVENING[m.name]) {
+          var lit = night && lightsOn;
+          m.setEmissiveFactor(lit ? EVENING[m.name][0] : [0, 0, 0]);
+          if (m.setEmissiveStrength) m.setEmissiveStrength(lit ? EVENING[m.name][1] : 0);
         } else if (m.name === 'Curtain_Sheer') {
           var on = night && lightsOn;
           m.setEmissiveFactor(on ? [1.0, 0.72, 0.42] : [0, 0, 0]);
-          if (m.setEmissiveStrength) m.setEmissiveStrength(on ? 3.2 : 0);
+          if (m.setEmissiveStrength) m.setEmissiveStrength(on ? 11 : 0);
         }
       } catch (e) { /* unused material */ }
     });
