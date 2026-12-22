@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Building views, plans and sizes for the architect and contractor.">
+<meta name="theme-color" content="#e8e8e6">
+<title>पारिजात: contractor sheets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Rozha+One&display=swap" rel="stylesheet">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #e8e8e6;
+  --bg-2: #dededc;
+  --stage: #d4d4d1;
+  --fg: #2a2a28;
+  --muted: #7c7c79;
+  --line: #bdbdb8;
+  --chip: #f0f0ee;
+  --ink: #1a1a18;
+  --serif: "Rozha One", "Noto Serif Devanagari", "Kohinoor Devanagari", serif;
+  --sans: "IBM Plex Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+
+
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--fg); background: var(--bg); font: 400 1rem/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+header, main > section { max-width: 1240px; margin: 0 auto; padding: 26px 24px; }
+header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px 32px; }
+h1 { margin: 0; font: 400 clamp(2.4rem, 6vw, 3.8rem)/1 var(--serif); color: var(--ink); }
+header p { margin: 8px 0 0; color: #5c5c58; max-width: 52ch; }
+h2 { margin: 0 0 14px; font: 600 1.35rem/1.25 var(--sans); color: var(--ink); }
+.pdf { display: inline-block; padding: 13px 20px; background: var(--ink); color: #fff; text-decoration: none; font-weight: 500; }
+.pdf:hover { background: #3a3a37; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.stage { height: min(66vh, 640px); min-height: 340px; background: radial-gradient(120% 90% at 50% 18%, #e3e3e0 0%, var(--stage) 58%, #c8c8c4 100%); border: 1px solid var(--line); }
+model-viewer { width: 100%; height: 100%; --poster-color: transparent; }
+.views { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.views button { min-height: 42px; padding: 8px 15px; border: 1px solid var(--line); background: var(--chip); color: var(--fg); font: 500 .92rem/1 var(--sans); cursor: pointer; }
+.views button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.small { color: #5c5c58; font-size: .92rem; margin: 10px 0 0; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.grid.three, .angles .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.card { display: block; background: #fff; border: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.card:hover { border-color: var(--ink); }
+.card img { display: block; width: 100%; height: auto; }
+.card span { display: block; padding: 10px 14px; font-weight: 500; border-top: 1px solid var(--line); }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; background: #f4f4f2; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 9px 14px; border-bottom: 1px solid #d3d3cf; white-space: nowrap; }
+th { font-weight: 600; background: #dcdcd8; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; }
+ul { margin: 0; padding-left: 1.15em; } li { margin: 0 0 7px; }
+@media (max-width: 760px) { .grid, .angles .grid, .two { grid-template-columns: minmax(0, 1fr); } header, main > section { padding: 20px 16px; } th, td { padding: 9px 10px; } .stage { height: 52vh; } }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 lang="hi">पारिजात</h1>
+    <p>For the architect and contractor. Building only: plants, furniture, curtains and lights are left out.</p>
+  </div>
+  <a class="pdf" href="contractor/parijat_sheets.pdf?v=2026-12-22a" download="parijat_sheets.pdf">Download all sheets (PDF)</a>
+</header>
+<main>
+  <section>
+    <div class="stage">
+      <model-viewer id="mv" src="parijat_building.glb?v=2026-12-22b" alt="3D model of the house without decoration" camera-controls touch-action="pan-y" shadow-intensity="0.9" shadow-softness="0.8" exposure="1.0"
+        environment-image="neutral" tone-mapping="neutral" camera-target="3.1m 3.9m 3m" camera-orbit="135deg 78deg 26m" field-of-view="32deg" min-camera-orbit="auto 5deg 2m" max-camera-orbit="auto 100deg 60m" interaction-prompt="none" loading="eager"></model-viewer>
+    </div>
+    <div class="views" role="group" aria-label="Turn the model">
+      <button type="button" data-orbit="180deg 84deg 25m">Front</button>
+      <button type="button" data-orbit="0deg 84deg 25m">Back</button>
+      <button type="button" data-orbit="90deg 84deg 25m">Left side</button>
+      <button type="button" data-orbit="270deg 84deg 25m">Right side</button>
+      <button type="button" data-orbit="135deg 78deg 26m" aria-pressed="true">Corner</button>
+      <button type="button" data-orbit="150deg 38deg 30m">Above</button>
+    </div>
+    <p class="small">Drag to turn, pinch or scroll to zoom. Left and right are as seen from the road. Some thin lines on flat walls are only joints in the 3D model, not grooves to build.</p>
+  </section>
+  <section><h2>Four sides with sizes</h2><div class="grid"><a class="card" href="contractor/front.jpg?v=2026-12-22a" target="_blank" rel="noopener"><img loading="lazy" src="contractor/front.jpg?v=2026-12-22a" width="2752" height="2020" alt="Front"><span>Front</span></a><a class="card" href="contractor/back.jpg?v=2026-12-22a" target="_blank" rel="noopener"><img loading="lazy" src="contractor/back.jpg?v=2026-12-22a" width="2752" height="2020" alt="Back"><span>Back</span></a><a class="card" href="contractor/left.jpg?v=2026-12-22a" target="_blank" rel="noopener"><img loading="lazy" src="contractor/left.jpg?v=2026-12-22a" width="2752" height="2020" alt="Left side"><span>Left side</span></a><a class="card" href="contractor/right.jpg?v=2026-12-22a" target="_blank" rel="noopener"><img loading="lazy" src="contractor/right.jpg?v=2026-12-22a" width="2752" height="2020" alt="Right side"><span>Right side</span></a></div><p class="small">Tap a sheet to open it full size.</p></section>
+  <section><h2>Floor plans</h2><div class="grid three"><a class="card" href="contractor/plan_gf.jpg?v=2026-12-22a" target="_blank" rel="noopener"><img loading="lazy" src="contractor/plan_gf.jpg?v=2026-12-22a" width="2752" height="2372" alt="Ground floor plan"><span>Ground floor plan</span></a><a class="card" href="contractor/plan_ff.jpg?v=2026-12-22a" target="_blank" rel="noopener"><img loading="lazy" src="contractor/plan_ff.jpg?v=2026-12-22a" width="2752" height="2372" alt="First floor plan"><span>First floor plan</span></a><a class="card" href="contractor/plan_roof.jpg?v=2026-12-22a" target="_blank" rel="noopener"><img loading="lazy" src="contractor/plan_roof.jpg?v=2026-12-22a" width="2752" height="2372" alt="Terrace and roof plan"><span>Terrace and roof plan</span></a></div></section>
+  <section class="angles"><h2>All corners</h2><div class="grid"><a class="card" href="contractor/p_front_left.jpg?v=2026-12-22a" target="_blank" rel="noopener"><img loading="lazy" src="contractor/p_front_left.jpg?v=2026-12-22a" width="2752" height="2058" alt="Front left corner"><span>Front left corner</span></a><a class="card" href="contractor/p_front_right.jpg?v=2026-12-22a" target="_blank" rel="noopener"><img loading="lazy" src="contractor/p_front_right.jpg?v=2026-12-22a" width="2752" height="2058" alt="Front right corner"><span>Front right corner</span></a><a class="card" href="contractor/p_back_left.jpg?v=2026-12-22a" target="_blank" rel="noopener"><img loading="lazy" src="contractor/p_back_left.jpg?v=2026-12-22a" width="2752" height="2058" alt="Back left corner"><span>Back left corner</span></a><a class="card" href="contractor/p_back_right.jpg?v=2026-12-22a" target="_blank" rel="noopener"><img loading="lazy" src="contractor/p_back_right.jpg?v=2026-12-22a" width="2752" height="2058" alt="Back right corner"><span>Back right corner</span></a><a class="card" href="contractor/p_top_front.jpg?v=2026-12-22a" target="_blank" rel="noopener"><img loading="lazy" src="contractor/p_top_front.jpg?v=2026-12-22a" width="2752" height="2058" alt="From above, front"><span>From above, front</span></a><a class="card" href="contractor/p_top_back.jpg?v=2026-12-22a" target="_blank" rel="noopener"><img loading="lazy" src="contractor/p_top_back.jpg?v=2026-12-22a" width="2752" height="2058" alt="From above, back"><span>From above, back</span></a></div></section>
+  <section><h2>Windows and doors</h2>
+    <div class="scroll"><table><thead><tr><th>No.</th><th>Where</th><th>Floor</th><th>Width × height</th><th>Bottom above floor</th></tr></thead><tbody>
+    <tr><td>W1</td><td>Bedroom, front</td><td>Ground</td><td>6'0" × 4'0"</td><td>3'0"</td></tr><tr><td>W2</td><td>Entry, front</td><td>Ground</td><td>2'0" × 4'0"</td><td>3'0"</td></tr><tr><td>W3</td><td>Entry, porch side</td><td>Ground</td><td>2'11" × 4'0"</td><td>3'0"</td></tr><tr><td>W4</td><td>Kitchen, left side</td><td>Ground</td><td>7'0" × 2'0"</td><td>3'6"</td></tr><tr><td>W5</td><td>Kitchen, back</td><td>Ground</td><td>3'6" × 4'0"</td><td>3'0"</td></tr><tr><td>W6</td><td>Toilet, back</td><td>Ground</td><td>2'0" × 2'6"</td><td>4'6"</td></tr><tr><td>W10</td><td>Hall, right side</td><td>Ground</td><td>6'0" × 4'0"</td><td>3'0"</td></tr><tr><td>W7</td><td>Bedroom 2, left side</td><td>First</td><td>4'0" × 4'0"</td><td>3'0"</td></tr><tr><td>W8</td><td>Bedroom 1, back</td><td>First</td><td>3'10" × 4'0"</td><td>3'0"</td></tr><tr><td>W9</td><td>Terrace stair, left side</td><td>First</td><td>3'0" × 4'0"</td><td>3'0"</td></tr><tr><td>V1</td><td>Toilet 1, behind jaali</td><td>First</td><td>3'5" × 2'0"</td><td>7'2"</td></tr><tr><td>V2</td><td>Toilet 2, behind jaali</td><td>First</td><td>3'9" × 2'0"</td><td>7'2"</td></tr><tr><td>D1</td><td>Main door</td><td>Ground</td><td>3'3" × 7'0"</td><td>–</td></tr><tr><td>D2</td><td>Kitchen to wash area</td><td>Ground</td><td>3'0" × 7'0"</td><td>–</td></tr><tr><td>D3</td><td>Bedroom 2 to front balcony, glass</td><td>First</td><td>6'0" × 7'0"</td><td>–</td></tr><tr><td>D4</td><td>Bedroom 1 to back balcony, glass</td><td>First</td><td>4'1" × 7'0"</td><td>–</td></tr><tr><td>D5</td><td>Stair room to terrace</td><td>Terrace</td><td>2'9" × 7'0"</td><td>–</td></tr>
+    </tbody></table></div>
+    <p class="small">Outer frame sizes. Inside doors are 7'0" high and 2'2" to 2'10" wide.</p>
+  </section>
+  <section class="two">
+    <div><h2>Finishes</h2><ul>
+      <li>Walls: smooth plaster, warm white paint.</li>
+      <li>Name wall, slab edges, roof edge, tower fin and jaali: charcoal grey.</li>
+      <li>Tower panel: light grey textured plaster with two groove lines, at first floor and roof slab level.</li>
+      <li>Front balcony ceiling: wood finish.</li>
+      <li>Railings: medium grey tinted toughened laminated glass.</li>
+      <li>Windows: black aluminium.</li>
+      <li>Terrace front rail: single round stainless steel pipe.</li>
+      <li>Plinth: dark grey.</li>
+    </ul></div>
+    <div><h2>Before you build</h2><ul>
+      <li>The ground floor and its roof slab already exist. Measure on site before ordering or cutting anything.</li>
+      <li>No column is to be moved.</li>
+      <li>These are design views, not structural drawings. Beam, slab, column and steel sizes must come from the structural engineer.</li>
+      <li>The engineer must approve the balcony slabs, corner planter, tower panel and fin, pergola and all wall-fixed frames.</li>
+      <li>Heights are measured from the ground level at the plinth.</li>
+    </ul></div>
+  </section>
+</main>
+<script>
+(function () {
+  var mv = document.getElementById('mv'), btns = [].slice.call(document.querySelectorAll('.views button'));
+  function fit(o) {   // step back on narrow screens so the whole house fits
+    var p = mv.parentElement, k = Math.min(1.7, Math.max(1, 1.08 * p.clientHeight / Math.max(1, p.clientWidth)));
+    return o.replace(/([\d.]+)m$/, function (_, d) { return (d * k).toFixed(1) + 'm'; });
+  }
+  mv.setAttribute('camera-orbit', fit(mv.getAttribute('camera-orbit')));
+  btns.forEach(function (b) { b.addEventListener('click', function () {
+    btns.forEach(function (o) { o.setAttribute('aria-pressed', o === b); });
+    mv.setAttribute('camera-target', '3.1m 3.9m 3m'); mv.setAttribute('camera-orbit', fit(b.dataset.orbit)); mv.setAttribute('field-of-view', '32deg');
+  }); });
+})();
+</script>
+</body>
+</html>
