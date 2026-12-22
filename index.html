@@ -8,7 +8,7 @@
 <title>पारिजात</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Rozha+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Baloo+2:wght@500&display=swap" rel="stylesheet">
 <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
 <style>
 :root {
@@ -21,7 +21,7 @@
   --line: #bdbdb8;
   --chip: #f0f0ee;
   --ink: #1a1a18;
-  --serif: "Rozha One", "Noto Serif Devanagari", "Kohinoor Devanagari", serif;
+  --title: "Baloo 2", "Kohinoor Devanagari", "Noto Sans Devanagari", sans-serif;
   --sans: "IBM Plex Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
 }
@@ -47,9 +47,9 @@ body {
 
 .top {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 20px 32px;
+  gap: 14px 32px;
   padding:
     max(22px, env(safe-area-inset-top, 0px))
     max(28px, env(safe-area-inset-right, 0px))
@@ -60,11 +60,11 @@ body {
 
 .brand {
   margin: 0;
-  font-family: var(--serif);
-  font-weight: 400;
-  font-size: clamp(2.6rem, 7vw, 4.6rem);
-  line-height: 0.95;
-  letter-spacing: 0.02em;
+  font-family: var(--title);
+  font-weight: 500;
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  line-height: 1.1;
+  letter-spacing: 0;
   color: var(--ink);
 }
 
