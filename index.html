@@ -91,6 +91,8 @@ body {
   padding: 11px 14px;
   cursor: pointer;
 }
+.controls { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px 14px; }
+.dot { display: inline-block; width: 14px; height: 14px; margin: -3px 8px -3px 0; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); }
 .tools button:last-child { border-right: 0; }
 .tools button:hover { color: var(--ink); background: color-mix(in srgb, #fff 35%, transparent); }
 .tools button[aria-pressed="true"] {
@@ -241,6 +243,7 @@ model-viewer::part(default-progress-bar) {
 
 @media (max-width: 820px) {
   .top { align-items: flex-start; flex-direction: column; }
+  .controls { justify-content: flex-start; }
   .specs { grid-template-columns: 1fr; }
   .specs dl { grid-template-columns: 1fr 1fr; }
   .stage, model-viewer { min-height: 58vh; }
@@ -258,15 +261,21 @@ model-viewer::part(default-progress-bar) {
 <div class="page">
   <header class="top">
     <h1 class="brand" lang="hi">पारिजात</h1>
-    <div class="tools" role="group" aria-label="Lighting">
-      <button id="day" type="button" aria-pressed="true">Day</button>
-      <button id="night" type="button" aria-pressed="false">Night</button>
-      <button id="lights" type="button" aria-pressed="true">Lights on</button>
+    <div class="controls">
+      <div class="tools" role="group" aria-label="House colours">
+        <button id="espresso" type="button" aria-pressed="true"><i class="dot" style="background:linear-gradient(90deg,#cbb19b 50%,#504036 50%)"></i>Espresso</button>
+        <button id="graphite" type="button" aria-pressed="false"><i class="dot" style="background:linear-gradient(90deg,#ded9d0 50%,#53514d 50%)"></i>Graphite</button>
+      </div>
+      <div class="tools" role="group" aria-label="Lighting">
+        <button id="day" type="button" aria-pressed="true">Day</button>
+        <button id="night" type="button" aria-pressed="false">Night</button>
+        <button id="lights" type="button" aria-pressed="true">Lights on</button>
+      </div>
     </div>
   </header>
 
   <div class="stage">
-    <model-viewer id="mv" src="parijat_house.glb?v=2026-12-24a" poster="poster.jpg?v=2026-12-24a" alt="पारिजात — exterior 3D model of a G+1 home with terrace"
+    <model-viewer id="mv" src="parijat_house.glb?v=2026-12-24b" poster="poster.jpg?v=2026-12-24a" alt="पारिजात — exterior 3D model of a G+1 home with terrace"
       camera-controls touch-action="pan-y" shadow-intensity="0.9" shadow-softness="0.8" exposure="1.05"
       environment-image="neutral" tone-mapping="neutral"
       camera-target="3.1m 3.9m 3m" camera-orbit="135deg 78deg 26m" field-of-view="32deg" min-camera-orbit="auto 5deg 2m" max-camera-orbit="auto 100deg 60m"
@@ -290,8 +299,8 @@ model-viewer::part(default-progress-bar) {
     <div class="specs">
       <span class="label">Notes</span>
       <dl>
-        <div><dt>Facade</dt><dd>Warm beige walls, dark brown grooved name wall and bands, wood balcony ceiling</dd></div>
-        <div><dt>Feature tower</dt><dd>Light beige textured plaster, dark brown fin, light beige jaali lit from behind</dd></div>
+        <div><dt>Facade</dt><dd id="n-facade">Warm beige walls, dark brown grooved name wall and bands, wood balcony ceiling</dd></div>
+        <div><dt>Feature tower</dt><dd id="n-tower">Light beige textured plaster, dark brown fin, light beige jaali lit from behind</dd></div>
         <div><dt>Planters</dt><dd>Green corner with climber, hall window, Bedroom 1 and kitchen</dd></div>
         <div><dt>Terrace</dt><dd>Steel pergola, single steel rail, 2 × 500 L tanks</dd></div>
       </dl>
@@ -328,16 +337,77 @@ model-viewer::part(default-progress-bar) {
     'Glass_Bronze_Tint': [[1.0, 0.60, 0.30], 3.2]
   };
   var WALL_GLOW = ['WEB_Petal_Glow', 'WEB_Roof_Glow', 'WEB_Name_Glow'];   // light falling on the walls
+  // second colour set: paint name -> colour (linear), written by scripts/export_site_final.py
+  var GRAPHITE = {
+    "CC_Name_Champagne": [0.4851, 0.3231, 0.1384],
+    "CC_Plinth_Dark": [0.0595, 0.0578, 0.0513],
+    "CC_Pot_Grey": [0.0865, 0.0823, 0.0742],
+    "CF_Copper": [0.0296, 0.0307, 0.0284],
+    "CF_Dark_Steel": [0.0296, 0.0307, 0.0284],
+    "CP_Charcoal": [0.0865, 0.0823, 0.0742],
+    "GM_Frame_TB_Brown_CC_Charcoal": [0.0296, 0.0307, 0.0284],
+    "GM_Ivory_TB_Taupe_Plaster_White": [0.7305, 0.6939, 0.6308],
+    "GM_Ivory_TB_Taupe_Wh_White": [0.7305, 0.6939, 0.6308],
+    "GM_Jaali_TB_Beige_Wh_White": [0.0296, 0.0307, 0.0284],
+    "PB_Stainless": [0.0296, 0.0307, 0.0284],
+    "TB_Beige_CC_Charcoal": [0.0296, 0.0307, 0.0284],
+    "TB_Beige_Wh_White": [0.7305, 0.6939, 0.6308],
+    "TB_Brown_CC_Charcoal": [0.0865, 0.0823, 0.0742],
+    "TB_Taupe_Plaster_White": [0.5841, 0.552, 0.4851],
+    "TB_Taupe_Plaster_White.001": [0.5841, 0.552, 0.4851],
+    "TB_Taupe_Wh_White": [0.5841, 0.552, 0.4851],
+    "TB_Taupe_Wh_White.001": [0.5841, 0.552, 0.4851],
+    "TW_Light_Grey": [0.5841, 0.552, 0.4851],
+    "TW_Line_Grey": [0.0865, 0.0823, 0.0742],
+    "WEB_Plaster": [0.5958, 0.5631, 0.4949],
+    "WEB_Wall": [0.1038, 0.0987, 0.0891],
+    "Wh_Dark": [0.0296, 0.0307, 0.0284],
+    "Wh_Wood": [0.0595, 0.0578, 0.0513],
+    "Wood_Soffit": [0.1878, 0.0931, 0.0395]
+  };
+  var NOTES = {
+    espresso: [document.getElementById('n-facade').textContent, document.getElementById('n-tower').textContent],
+    graphite: ['Warm limestone and ivory walls, graphite grooved name wall and bands, walnut balcony ceiling', 'Limestone textured plaster, charcoal fin, charcoal jaali lit from behind']
+  };
+  GRAPHITE.WEB_Groove = [0.16, 0.155, 0.145];   // groove lines on the tower
+  var colour = /[?&]colour=graphite\b/.test(location.search) ? 'graphite' : 'espresso';
+  var paint = {};
   var orig = {};
   var night = false;
   var lightsOn = true;
 
   function mats() { return (mv.model && mv.model.materials) ? mv.model.materials : []; }
 
+  function applyColour() {
+    mats().forEach(function (m) {
+      var g = GRAPHITE[m.name];
+      if (!g) return;
+      try {
+        var p = m.pbrMetallicRoughness;
+        if (!paint[m.name]) paint[m.name] = p.baseColorFactor.slice();
+        p.setBaseColorFactor(colour === 'graphite' ? g.concat(paint[m.name][3]) : paint[m.name]);
+      } catch (e) { /* unused material */ }
+    });
+    ['espresso', 'graphite'].forEach(function (c) { document.getElementById(c).setAttribute('aria-pressed', c === colour ? 'true' : 'false'); });
+    document.getElementById('n-facade').textContent = NOTES[colour][0];
+    document.getElementById('n-tower').textContent = NOTES[colour][1];
+  }
+
+  function setColour(c) {
+    colour = c;
+    applyColour();
+    apply();
+    try { history.replaceState(null, '', c === 'graphite' ? '?colour=graphite' : location.pathname); } catch (e) { /* address stays as it is */ }
+  }
+
   function apply() {
     mats().forEach(function (m) {
       try {
-        if (GLOW.indexOf(m.name) >= 0) {
+        if (m.name === 'CC_Name_Champagne' && colour === 'graphite') {   // bronze letters
+          if (!orig[m.name]) orig[m.name] = { f: m.emissiveFactor.slice(), s: m.emissiveStrength };
+          m.setEmissiveFactor(lightsOn ? GRAPHITE[m.name] : [0, 0, 0]);
+          if (m.setEmissiveStrength) m.setEmissiveStrength(lightsOn ? (night ? 3 : 0.35) : 0);
+        } else if (GLOW.indexOf(m.name) >= 0) {
           if (!orig[m.name]) orig[m.name] = { f: m.emissiveFactor.slice(), s: m.emissiveStrength };
           var o = orig[m.name];
           m.setEmissiveFactor(lightsOn ? o.f : [0, 0, 0]);
@@ -368,7 +438,9 @@ model-viewer::part(default-progress-bar) {
     lb.textContent = lightsOn ? 'Lights on' : 'Lights off';
   }
 
-  mv.addEventListener('load', apply);
+  mv.addEventListener('load', function () { applyColour(); apply(); });
+  document.getElementById('espresso').addEventListener('click', function () { setColour('espresso'); });
+  document.getElementById('graphite').addEventListener('click', function () { setColour('graphite'); });
   document.getElementById('day').addEventListener('click', function () { night = false; apply(); });
   document.getElementById('night').addEventListener('click', function () { night = true; apply(); });
   document.getElementById('lights').addEventListener('click', function () { lightsOn = !lightsOn; apply(); });
