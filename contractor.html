@@ -37,6 +37,9 @@ header p { margin: 8px 0 0; color: #5c5c58; max-width: 52ch; }
 h2 { margin: 0 0 14px; font: 600 1.35rem/1.25 var(--sans); color: var(--ink); }
 .pdf { display: inline-block; padding: 13px 20px; background: var(--ink); color: #fff; text-decoration: none; font-weight: 500; }
 .pdf:hover { background: #3a3a37; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.home { display: inline-block; padding: 12px 19px; border: 1px solid var(--ink); color: var(--ink); text-decoration: none; font-weight: 500; }
+.home:hover { background: #fff; }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .stage { height: min(66vh, 640px); min-height: 340px; background: radial-gradient(120% 90% at 50% 18%, #e3e3e0 0%, var(--stage) 58%, #c8c8c4 100%); border: 1px solid var(--line); }
 model-viewer { width: 100%; height: 100%; --poster-color: transparent; }
@@ -65,7 +68,10 @@ ul { margin: 0; padding-left: 1.15em; } li { margin: 0 0 7px; }
     <h1 lang="hi">पारिजात</h1>
     <p>For the architect and contractor. Building only: plants, furniture, curtains and lights are left out.</p>
   </div>
-  <a class="pdf" href="contractor/parijat_sheets.pdf?v=2026-12-24a" download="parijat_sheets.pdf">Download all sheets (PDF)</a>
+  <div class="actions">
+    <a class="home" href="./">See the finished house in 3D</a>
+    <a class="pdf" href="contractor/parijat_sheets.pdf?v=2026-12-24a" download="parijat_sheets.pdf">Download all sheets (PDF)</a>
+  </div>
 </header>
 <main>
   <section>
