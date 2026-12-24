@@ -139,6 +139,32 @@ model-viewer::part(default-progress-bar) {
   height: 1px;
 }
 
+.lamp {
+  position: absolute;
+  top: 34px;
+  right: 34px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, #fff 82%, transparent);
+  color: var(--muted);
+  font: 500 0.72rem/1 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.lamp:hover { background: #fff; color: var(--ink); }
+.lamp[aria-pressed="true"] { color: var(--ink); }
+.lamp[aria-pressed="true"] .bulb { fill: #ffc766; }
+.lamp:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.stage.night .lamp { border-color: #55534f; background: color-mix(in srgb, #1b1b1a 80%, transparent); color: #a9a9a4; }
+.stage.night .lamp:hover, .stage.night .lamp[aria-pressed="true"] { color: #f3efe6; }
+.stage.night .lamp:focus-visible { outline-color: #f3efe6; }
+
 .hint {
   position: absolute;
   left: 34px;
@@ -250,6 +276,7 @@ model-viewer::part(default-progress-bar) {
 }
 @media (max-width: 520px) {
   .specs dl { grid-template-columns: 1fr; }
+  .lamp { top: 28px; right: 28px; }
   .hint { left: 24px; bottom: 20px; max-width: calc(100% - 48px); }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -269,7 +296,6 @@ model-viewer::part(default-progress-bar) {
       <div class="tools" role="group" aria-label="Lighting">
         <button id="day" type="button" aria-pressed="true">Day</button>
         <button id="night" type="button" aria-pressed="false">Night</button>
-        <button id="lights" type="button" aria-pressed="true">Lights on</button>
       </div>
     </div>
   </header>
@@ -281,6 +307,7 @@ model-viewer::part(default-progress-bar) {
       camera-target="3.1m 3.9m 3m" camera-orbit="135deg 78deg 26m" field-of-view="32deg" min-camera-orbit="auto 5deg 2m" max-camera-orbit="auto 100deg 60m"
       interaction-prompt="none" loading="eager">
     </model-viewer>
+    <button id="lights" class="lamp" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="bulb" d="M8.5 15.5a6.5 6.5 0 1 1 7 0c-.6.5-.9 1.1-.9 2h-5.2c0-.9-.3-1.5-.9-2z"/><path d="M10 21h4"/></svg><span id="lights-text">Lights on</span></button>
     <p class="hint">Drag to orbit · scroll to zoom · right-drag to pan</p>
   </div>
 
@@ -435,7 +462,7 @@ model-viewer::part(default-progress-bar) {
     document.getElementById('night').setAttribute('aria-pressed', night ? 'true' : 'false');
     var lb = document.getElementById('lights');
     lb.setAttribute('aria-pressed', lightsOn ? 'true' : 'false');
-    lb.textContent = lightsOn ? 'Lights on' : 'Lights off';
+    document.getElementById('lights-text').textContent = lightsOn ? 'Lights on' : 'Lights off';
   }
 
   mv.addEventListener('load', function () { applyColour(); apply(); });
