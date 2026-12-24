@@ -48,7 +48,7 @@ model-viewer { width: 100%; height: 100%; --poster-color: transparent; }
 .views button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
 .small { color: #5c5c58; font-size: .92rem; margin: 10px 0 0; }
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-.grid.three, .angles .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .card { display: block; background: #fff; border: 1px solid var(--line); color: var(--ink); text-decoration: none; }
 .card:hover { border-color: var(--ink); }
 .card img { display: block; width: 100%; height: auto; }
@@ -59,7 +59,47 @@ th, td { text-align: left; padding: 9px 14px; border-bottom: 1px solid #d3d3cf; 
 th { font-weight: 600; background: #dcdcd8; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; }
 ul { margin: 0; padding-left: 1.15em; } li { margin: 0 0 7px; }
-@media (max-width: 760px) { .grid, .angles .grid, .two { grid-template-columns: minmax(0, 1fr); } header, main > section { padding: 20px 16px; } th, td { padding: 9px 10px; } .stage { height: 52vh; } }
+.stage { position: relative; overflow: hidden; }
+model-viewer::part(default-progress-bar) { display: none; }
+.stage { touch-action: pan-y; }   /* a pinch here never zooms the page */
+.loader, .guide {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  padding: 24px;
+  text-align: center;
+  transition: opacity 0.35s ease, visibility 0.35s;
+}
+.loader { gap: 14px; background: color-mix(in srgb, var(--stage) 78%, transparent); color: var(--ink); }
+.guide { gap: 26px; pointer-events: none; background: rgba(20, 20, 19, 0.58); color: #fff; }
+.gone { opacity: 0; visibility: hidden; }
+.loader p { margin: 0; font: 500 1rem/1.4 var(--sans); }
+.bar { width: min(260px, 70%); height: 4px; background: color-mix(in srgb, var(--ink) 18%, transparent); }
+.bar i { display: block; width: 100%; height: 100%; background: var(--ink); transform: scaleX(0.02); transform-origin: left; transition: transform 0.25s ease-out; }
+.loader button, .guide button {
+  min-height: 44px;
+  padding: 0 24px;
+  border: 0;
+  background: var(--ink);
+  color: #fff;
+  font: 500 1rem/1 var(--sans);
+  cursor: pointer;
+}
+.guide button { background: #fff; color: var(--ink); pointer-events: auto; }
+.loader button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.guide button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.loader [hidden] { display: none; }
+.guide ul { margin: 0; padding: 0; list-style: none; display: flex; justify-content: center; gap: clamp(18px, 6vw, 64px); }
+.guide li { display: grid; justify-items: center; gap: 6px; font: 400 0.95rem/1.35 var(--sans); }
+.guide b { font-weight: 600; font-size: 1.05rem; }
+.guide svg { width: 44px; height: 44px; margin-bottom: 4px; }
+.touch { display: none; }
+@media (hover: none) and (pointer: coarse) { .touch { display: inline; } .mouse { display: none; } }
+@media (prefers-reduced-motion: reduce) { .loader, .guide, .bar i { transition: none; } }
+@media (max-width: 760px) { .grid, .two { grid-template-columns: minmax(0, 1fr); } header, main > section { padding: 20px 16px; } th, td { padding: 9px 10px; } .stage { height: 52vh; } }
 </style>
 </head>
 <body>
@@ -76,8 +116,21 @@ ul { margin: 0; padding-left: 1.15em; } li { margin: 0 0 7px; }
 <main>
   <section>
     <div class="stage">
-      <model-viewer id="mv" src="parijat_building.glb?v=2026-12-24a" alt="3D model of the house without decoration" camera-controls touch-action="pan-y" shadow-intensity="0.9" shadow-softness="0.8" exposure="1.0"
+      <model-viewer id="mv" data-model="parijat_building.glb?v=2026-12-24a" data-size="3158508" alt="3D model of the house without decoration" camera-controls touch-action="pan-y" shadow-intensity="0.9" shadow-softness="0.8" exposure="1.0"
         environment-image="neutral" tone-mapping="neutral" camera-target="3.1m 3.9m 3m" camera-orbit="135deg 78deg 26m" field-of-view="32deg" min-camera-orbit="auto 5deg 2m" max-camera-orbit="auto 100deg 60m" interaction-prompt="none" loading="eager"></model-viewer>
+      <div class="loader" id="loader">
+        <p id="load-text" role="status">Loading the 3D house</p>
+        <div class="bar" id="load-bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+        <button type="button" id="load-again" hidden>Try again</button>
+      </div>
+      <div class="guide gone" id="guide">
+        <ul>
+          <li><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="24" cy="24" rx="19" ry="8"/><path d="M29 27l-5 5 5 5"/><circle cx="24" cy="15" r="4" fill="currentColor"/></svg><b>Turn</b><span class="mouse">Drag</span><span class="touch">One finger</span></li>
+          <li><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="21" cy="21" r="13"/><path d="M31 31l10 10M21 15v12M15 21h12"/></svg><b>Zoom</b><span class="mouse">Scroll or pinch</span><span class="touch">Pinch</span></li>
+          <li><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 6v36M6 24h36M19 11l5-5 5 5M19 37l5 5 5-5M11 19l-5 5 5 5M37 19l5 5-5 5"/></svg><b>Move</b><span class="mouse">Right-drag</span><span class="touch">Two fingers</span></li>
+        </ul>
+        <button type="button">Got it</button>
+      </div>
     </div>
     <div class="views" role="group" aria-label="Turn the model">
       <button type="button" data-orbit="180deg 84deg 25m">Front</button>
@@ -92,7 +145,6 @@ ul { margin: 0; padding-left: 1.15em; } li { margin: 0 0 7px; }
   <section><h2>Four sides with sizes</h2><div class="grid"><a class="card" href="contractor/front.jpg?v=2026-12-24a" target="_blank" rel="noopener"><img loading="lazy" src="contractor/front.jpg?v=2026-12-24a" width="2752" height="2020" alt="Front"><span>Front</span></a><a class="card" href="contractor/back.jpg?v=2026-12-24a" target="_blank" rel="noopener"><img loading="lazy" src="contractor/back.jpg?v=2026-12-24a" width="2752" height="2020" alt="Back"><span>Back</span></a><a class="card" href="contractor/left.jpg?v=2026-12-24a" target="_blank" rel="noopener"><img loading="lazy" src="contractor/left.jpg?v=2026-12-24a" width="2752" height="2020" alt="Left side"><span>Left side</span></a><a class="card" href="contractor/right.jpg?v=2026-12-24a" target="_blank" rel="noopener"><img loading="lazy" src="contractor/right.jpg?v=2026-12-24a" width="2752" height="2020" alt="Right side"><span>Right side</span></a></div><p class="small">Tap a sheet to open it full size.</p></section>
   <section><h2>Name wall: grooves and name</h2><div class="grid"><a class="card" href="contractor/wall.jpg?v=2026-12-24a" target="_blank" rel="noopener"><img loading="lazy" src="contractor/wall.jpg?v=2026-12-24a" width="2752" height="2020" alt="Name wall detail"><span>Name wall detail</span></a></div></section>
   <section><h2>Floor plans</h2><div class="grid three"><a class="card" href="contractor/plan_gf.jpg?v=2026-12-24a" target="_blank" rel="noopener"><img loading="lazy" src="contractor/plan_gf.jpg?v=2026-12-24a" width="2752" height="2372" alt="Ground floor plan"><span>Ground floor plan</span></a><a class="card" href="contractor/plan_ff.jpg?v=2026-12-24a" target="_blank" rel="noopener"><img loading="lazy" src="contractor/plan_ff.jpg?v=2026-12-24a" width="2752" height="2372" alt="First floor plan"><span>First floor plan</span></a><a class="card" href="contractor/plan_roof.jpg?v=2026-12-24a" target="_blank" rel="noopener"><img loading="lazy" src="contractor/plan_roof.jpg?v=2026-12-24a" width="2752" height="2372" alt="Terrace and roof plan"><span>Terrace and roof plan</span></a></div></section>
-  <section class="angles"><h2>All corners</h2><div class="grid"><a class="card" href="contractor/p_front_left.jpg?v=2026-12-24a" target="_blank" rel="noopener"><img loading="lazy" src="contractor/p_front_left.jpg?v=2026-12-24a" width="2752" height="2058" alt="Front left corner"><span>Front left corner</span></a><a class="card" href="contractor/p_front_right.jpg?v=2026-12-24a" target="_blank" rel="noopener"><img loading="lazy" src="contractor/p_front_right.jpg?v=2026-12-24a" width="2752" height="2058" alt="Front right corner"><span>Front right corner</span></a><a class="card" href="contractor/p_back_left.jpg?v=2026-12-24a" target="_blank" rel="noopener"><img loading="lazy" src="contractor/p_back_left.jpg?v=2026-12-24a" width="2752" height="2058" alt="Back left corner"><span>Back left corner</span></a><a class="card" href="contractor/p_back_right.jpg?v=2026-12-24a" target="_blank" rel="noopener"><img loading="lazy" src="contractor/p_back_right.jpg?v=2026-12-24a" width="2752" height="2058" alt="Back right corner"><span>Back right corner</span></a><a class="card" href="contractor/p_top_front.jpg?v=2026-12-24a" target="_blank" rel="noopener"><img loading="lazy" src="contractor/p_top_front.jpg?v=2026-12-24a" width="2752" height="2058" alt="From above, front"><span>From above, front</span></a><a class="card" href="contractor/p_top_back.jpg?v=2026-12-24a" target="_blank" rel="noopener"><img loading="lazy" src="contractor/p_top_back.jpg?v=2026-12-24a" width="2752" height="2058" alt="From above, back"><span>From above, back</span></a></div></section>
   <section><h2>Windows and doors</h2>
     <div class="scroll"><table><thead><tr><th>No.</th><th>Where</th><th>Floor</th><th>Width × height</th><th>Bottom above floor</th></tr></thead><tbody>
     <tr><td>W1</td><td>Bedroom, front</td><td>Ground</td><td>6'0" × 4'0"</td><td>3'0"</td></tr><tr><td>W2</td><td>Entry, front</td><td>Ground</td><td>2'0" × 4'0"</td><td>3'0"</td></tr><tr><td>W3</td><td>Entry, porch side</td><td>Ground</td><td>2'11" × 4'0"</td><td>3'0"</td></tr><tr><td>W4</td><td>Kitchen, left side</td><td>Ground</td><td>7'0" × 2'0"</td><td>3'6"</td></tr><tr><td>W5</td><td>Kitchen, back</td><td>Ground</td><td>3'6" × 4'0"</td><td>3'0"</td></tr><tr><td>W6</td><td>Toilet, back</td><td>Ground</td><td>2'0" × 2'6"</td><td>4'6"</td></tr><tr><td>W10</td><td>Hall, right side</td><td>Ground</td><td>6'0" × 4'0"</td><td>3'0"</td></tr><tr><td>W7</td><td>Bedroom 2, left side</td><td>First</td><td>4'0" × 4'0"</td><td>3'0"</td></tr><tr><td>W8</td><td>Bedroom 1, back</td><td>First</td><td>3'10" × 4'0"</td><td>3'0"</td></tr><tr><td>W9</td><td>Terrace stair, left side</td><td>First</td><td>3'0" × 4'0"</td><td>3'0"</td></tr><tr><td>V1</td><td>Toilet 1, behind jaali</td><td>First</td><td>3'5" × 2'0"</td><td>7'2"</td></tr><tr><td>V2</td><td>Toilet 2, behind jaali</td><td>First</td><td>3'9" × 2'0"</td><td>7'2"</td></tr><tr><td>D1</td><td>Main door</td><td>Ground</td><td>3'3" × 7'0"</td><td>–</td></tr><tr><td>D2</td><td>Kitchen to wash area</td><td>Ground</td><td>3'0" × 7'0"</td><td>–</td></tr><tr><td>D3</td><td>Bedroom 2 to front balcony, glass</td><td>First</td><td>6'0" × 7'0"</td><td>–</td></tr><tr><td>D4</td><td>Bedroom 1 to back balcony, glass</td><td>First</td><td>4'1" × 7'0"</td><td>–</td></tr><tr><td>D5</td><td>Stair room to terrace</td><td>Terrace</td><td>2'9" × 7'0"</td><td>–</td></tr>
@@ -128,7 +180,7 @@ ul { margin: 0; padding-left: 1.15em; } li { margin: 0 0 7px; }
 </main>
 <script>
 (function () {
-  var mv = document.getElementById('mv'), btns = [].slice.call(document.querySelectorAll('.views button'));
+  var mv = document.getElementById('mv'), btns = [].slice.call(document.querySelectorAll('.views button')), stage = document.querySelector('.stage');
   function fit(o) {   // step back on narrow screens so the whole house fits
     var p = mv.parentElement, k = Math.min(1.7, Math.max(1, 1.08 * p.clientHeight / Math.max(1, p.clientWidth)));
     return o.replace(/([\d.]+)m$/, function (_, d) { return (d * k).toFixed(1) + 'm'; });
@@ -138,6 +190,52 @@ ul { margin: 0; padding-left: 1.15em; } li { margin: 0 0 7px; }
     btns.forEach(function (o) { o.setAttribute('aria-pressed', o === b); });
     mv.setAttribute('camera-target', '3.1m 3.9m 3m'); mv.setAttribute('camera-orbit', fit(b.dataset.orbit)); mv.setAttribute('field-of-view', '32deg');
   }); });
+  // loading screen, then the short guide (closes at the first touch, scroll or key; the touch already moves the house)
+  var loader = document.getElementById('loader'), guide = document.getElementById('guide'), text = document.getElementById('load-text'), bar = document.getElementById('load-bar'), ready = false;
+  function failed() {
+    if (ready) return;
+    text.textContent = 'The 3D house could not load. Check your internet and try again.';
+    bar.hidden = true;
+    document.getElementById('load-again').hidden = false;
+  }
+  function closeGuide() {
+    guide.classList.add('gone');
+    ['pointerdown', 'wheel', 'keydown'].forEach(function (e) { window.removeEventListener(e, closeGuide, true); });
+  }
+  function show(p) {
+    if (ready || bar.hidden) return;
+    bar.setAttribute('aria-valuenow', p);
+    bar.firstElementChild.style.transform = 'scaleX(' + Math.max(0.02, p / 100) + ')';
+    text.textContent = p >= 100 ? 'Almost ready' : 'Loading the 3D house: ' + p + '%';
+  }
+  // download the model here, so the percentage is the real one (data-size: bytes of the .glb, update it with the model)
+  fetch(mv.dataset.model).then(function (res) {
+    if (!res.ok) throw new Error('model ' + res.status);
+    if (!res.body || !res.body.getReader) return res.blob();
+    var reader = res.body.getReader(), parts = [], got = 0, total = +mv.dataset.size;
+    return (function next() {
+      return reader.read().then(function (s) {
+        if (s.done) return new Blob(parts);
+        parts.push(s.value); got += s.value.length;
+        show(Math.min(99, Math.floor(100 * got / total)));
+        return next();
+      });
+    })();
+  }).then(function (blob) { show(100); mv.src = URL.createObjectURL(blob); }).catch(failed);
+  mv.addEventListener('error', failed);
+  document.querySelector('script[src*="model-viewer"]').addEventListener('error', failed);
+  document.getElementById('load-again').addEventListener('click', function () { location.reload(); });
+  mv.addEventListener('load', function () {
+    if (ready) return;
+    ready = true;
+    loader.classList.add('gone');
+    guide.classList.remove('gone');
+    ['pointerdown', 'wheel', 'keydown'].forEach(function (e) { window.addEventListener(e, closeGuide, { capture: true, passive: true }); });
+  });
+  // pinch over the 3D area must never zoom the page, also while loading
+  stage.addEventListener('wheel', function (e) { if (e.ctrlKey || !ready) e.preventDefault(); }, { passive: false });
+  ['gesturestart', 'gesturechange'].forEach(function (n) { stage.addEventListener(n, function (e) { e.preventDefault(); }, { passive: false }); });
+  stage.addEventListener('touchmove', function (e) { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
 })();
 </script>
 </body>
