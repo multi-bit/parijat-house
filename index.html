@@ -301,10 +301,10 @@ model-viewer::part(default-progress-bar) {
   </header>
 
   <div class="stage">
-    <model-viewer id="mv" src="parijat_house.glb?v=2026-12-24b" poster="poster.jpg?v=2026-12-24a" alt="पारिजात — exterior 3D model of a G+1 home with terrace"
-      camera-controls touch-action="pan-y" shadow-intensity="0.9" shadow-softness="0.8" exposure="1.05"
-      environment-image="neutral" tone-mapping="neutral"
-      camera-target="3.1m 3.9m 3m" camera-orbit="135deg 78deg 26m" field-of-view="32deg" min-camera-orbit="auto 5deg 2m" max-camera-orbit="auto 100deg 60m"
+    <model-viewer id="mv" src="parijat_house.glb?v=2026-12-24c" poster="poster.jpg?v=2026-12-24a" alt="पारिजात — exterior 3D model of a G+1 home with terrace"
+      camera-controls touch-action="pan-y" shadow-intensity="0" exposure="1.0"
+      environment-image="sky_day.hdr" tone-mapping="neutral"
+      camera-target="3.1m 3.9m 3m" camera-orbit="135deg 78deg 26m" field-of-view="32deg" min-camera-orbit="auto 5deg 2m" max-camera-orbit="auto 88deg 60m"
       interaction-prompt="none" loading="eager">
     </model-viewer>
     <button id="lights" class="lamp" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="bulb" d="M8.5 15.5a6.5 6.5 0 1 1 7 0c-.6.5-.9 1.1-.9 2h-5.2c0-.9-.3-1.5-.9-2z"/><path d="M10 21h4"/></svg><span id="lights-text">Lights on</span></button>
@@ -314,7 +314,7 @@ model-viewer::part(default-progress-bar) {
   <footer class="bottom">
     <div class="views" role="group" aria-label="Camera views">
       <span class="label">Views</span>
-      <button type="button" data-orbit="180deg 84deg 25m" data-target="3.1m 3.9m 3m">Front</button>
+      <button type="button" data-orbit="180deg 84deg 28m" data-target="3.1m 3.9m 3m">Front</button>
       <button type="button" data-orbit="135deg 78deg 26m" data-target="3.1m 3.9m 3m" aria-pressed="true">NE corner</button>
       <button type="button" data-orbit="215deg 80deg 26m" data-target="3.1m 3.9m 3m">Tower side</button>
       <button type="button" data-orbit="20deg 80deg 26m" data-target="3.1m 3.9m 3m">Back garden</button>
@@ -363,35 +363,10 @@ model-viewer::part(default-progress-bar) {
     'RL_LED': [[1.0, 0.78, 0.52], 9],
     'Glass_Bronze_Tint': [[1.0, 0.60, 0.30], 3.2]
   };
-  var WALL_GLOW = ['WEB_Petal_Glow', 'WEB_Roof_Glow', 'WEB_Name_Glow'];   // light falling on the walls
-  // second colour set: paint name -> colour (linear), written by scripts/export_site_final.py
-  var GRAPHITE = {
-    "CC_Name_Champagne": [0.4851, 0.3231, 0.1384],
-    "CC_Plinth_Dark": [0.0595, 0.0578, 0.0513],
-    "CC_Pot_Grey": [0.0865, 0.0823, 0.0742],
-    "CF_Copper": [0.0296, 0.0307, 0.0284],
-    "CF_Dark_Steel": [0.0296, 0.0307, 0.0284],
-    "CP_Charcoal": [0.0865, 0.0823, 0.0742],
-    "GM_Frame_TB_Brown_CC_Charcoal": [0.0296, 0.0307, 0.0284],
-    "GM_Ivory_TB_Taupe_Plaster_White": [0.7305, 0.6939, 0.6308],
-    "GM_Ivory_TB_Taupe_Wh_White": [0.7305, 0.6939, 0.6308],
-    "GM_Jaali_TB_Beige_Wh_White": [0.0296, 0.0307, 0.0284],
-    "PB_Stainless": [0.0296, 0.0307, 0.0284],
-    "TB_Beige_CC_Charcoal": [0.0296, 0.0307, 0.0284],
-    "TB_Beige_Wh_White": [0.7305, 0.6939, 0.6308],
-    "TB_Brown_CC_Charcoal": [0.0865, 0.0823, 0.0742],
-    "TB_Taupe_Plaster_White": [0.5841, 0.552, 0.4851],
-    "TB_Taupe_Plaster_White.001": [0.5841, 0.552, 0.4851],
-    "TB_Taupe_Wh_White": [0.5841, 0.552, 0.4851],
-    "TB_Taupe_Wh_White.001": [0.5841, 0.552, 0.4851],
-    "TW_Light_Grey": [0.5841, 0.552, 0.4851],
-    "TW_Line_Grey": [0.0865, 0.0823, 0.0742],
-    "WEB_Plaster": [0.5958, 0.5631, 0.4949],
-    "WEB_Wall": [0.1038, 0.0987, 0.0891],
-    "Wh_Dark": [0.0296, 0.0307, 0.0284],
-    "Wh_Wood": [0.0595, 0.0578, 0.0513],
-    "Wood_Soffit": [0.1878, 0.0931, 0.0395]
-  };
+  // light calculated in Blender: sun and sky are in every wall's occlusion picture, the lamps in its emissive picture
+  var LAMPS = { day: 0.35, night: 30 }, EXPOSURE = { day: 1.2, night: 0.15 }, TONE = { day: 'neutral', night: 'agx' };
+  // second colour set: paint name -> colour (linear), written by scripts/web_realistic_export.py
+  var GRAPHITE = {"CC_Name_Champagne": [0.4851, 0.3231, 0.1384], "CC_Plinth_Dark": [0.0688, 0.0668, 0.0592], "CC_Pot_Grey": [0.0865, 0.0823, 0.0742], "CF_Copper": [0.0296, 0.0307, 0.0284], "CF_Dark_Steel": [0.0296, 0.0307, 0.0284], "CP_Charcoal": [0.0932, 0.0887, 0.08], "GM_Frame_TB_Brown_CC_Charcoal": [0.0319, 0.0331, 0.0306], "GM_Ivory_TB_Taupe_Plaster_White": [0.7874, 0.7479, 0.6799], "GM_Ivory_TB_Taupe_Wh_White": [0.7874, 0.7479, 0.6799], "GM_Jaali_TB_Beige_Wh_White": [0.0319, 0.0331, 0.0306], "PB_Stainless": [0.0296, 0.0307, 0.0284], "TB_Beige_CC_Charcoal": [0.0319, 0.0331, 0.0306], "TB_Beige_Wh_White": [0.7874, 0.7479, 0.6799], "TB_Brown_CC_Charcoal": [0.0932, 0.0887, 0.08], "TB_Taupe_Plaster_White": [0.6296, 0.595, 0.523], "TB_Taupe_Plaster_White.001": [0.6296, 0.595, 0.523], "TB_Taupe_Wh_White": [0.6296, 0.595, 0.523], "TB_Taupe_Wh_White.001": [0.6296, 0.595, 0.523], "TW_Light_Grey": [0.6296, 0.595, 0.523], "TW_Line_Grey": [0.0865, 0.0823, 0.0742], "WEB_Groove": [0.16, 0.155, 0.145], "WEB_Plaster": [0.7079, 0.669, 0.588], "WEB_Wall": [0.1001, 0.0952, 0.0859], "Wh_Dark": [0.0296, 0.0307, 0.0284], "Wh_Wood": [0.0809, 0.0785, 0.0697], "Wood_Soffit": [0.2639, 0.1307, 0.0556]};
   var NOTES = {
     espresso: [document.getElementById('n-facade').textContent, document.getElementById('n-tower').textContent],
     graphite: ['Warm limestone and ivory walls, graphite grooved name wall and bands, walnut balcony ceiling', 'Limestone textured plaster, charcoal fin, charcoal jaali lit from behind']
@@ -439,11 +414,10 @@ model-viewer::part(default-progress-bar) {
           var o = orig[m.name];
           m.setEmissiveFactor(lightsOn ? o.f : [0, 0, 0]);
           if (m.setEmissiveStrength) m.setEmissiveStrength(lightsOn ? o.s * (night ? (m.name === 'CC_Name_Champagne' ? 9 : 2.2) : 1) : 0);
-        } else if (WALL_GLOW.indexOf(m.name) >= 0) {
-          var shine = night && lightsOn;
-          m.pbrMetallicRoughness.setBaseColorFactor([0, 0, 0, shine ? 1 : 0]);
-          m.setEmissiveFactor(shine ? [1.0, 0.74, 0.46] : [0, 0, 0]);
-          if (m.setEmissiveStrength) m.setEmissiveStrength(shine ? (m.name === 'WEB_Name_Glow' ? 14 : 6) : 0);
+        } else if (m.occlusionTexture && m.occlusionTexture.texture) {
+          var c = m.pbrMetallicRoughness.baseColorFactor;
+          m.setEmissiveFactor(lightsOn ? [c[0], c[1], c[2]] : [0, 0, 0]);
+          if (m.setEmissiveStrength) m.setEmissiveStrength(lightsOn ? (night ? LAMPS.night : LAMPS.day) : 0);
         } else if (EVENING[m.name]) {
           var lit = night && lightsOn;
           m.setEmissiveFactor(lit ? EVENING[m.name][0] : [0, 0, 0]);
@@ -455,8 +429,10 @@ model-viewer::part(default-progress-bar) {
         }
       } catch (e) { /* unused material */ }
     });
-    mv.exposure = night ? 0.14 : 1.05;
-    mv.shadowIntensity = night ? 0.35 : 0.9;
+    mv.exposure = night ? EXPOSURE.night : EXPOSURE.day;
+    mv.toneMapping = night ? TONE.night : TONE.day;
+    var sky = night ? 'sky_night.hdr' : 'sky_day.hdr';
+    if (mv.getAttribute('environment-image') !== sky) mv.setAttribute('environment-image', sky);
     stage.classList.toggle('night', night);
     document.getElementById('day').setAttribute('aria-pressed', night ? 'false' : 'true');
     document.getElementById('night').setAttribute('aria-pressed', night ? 'true' : 'false');
