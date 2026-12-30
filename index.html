@@ -326,8 +326,8 @@ model-viewer::part(default-progress-bar) { display: none; }
     <h1 class="brand" lang="hi">पारिजात</h1>
     <div class="controls">
       <div class="tools" role="group" aria-label="House colours">
-        <button id="espresso" type="button" aria-pressed="true"><i class="dot" style="background:linear-gradient(90deg,#cbb19b 50%,#504036 50%)"></i>Espresso</button>
-        <button id="graphite" type="button" aria-pressed="false"><i class="dot" style="background:linear-gradient(90deg,#ded9d0 50%,#53514d 50%)"></i>Graphite</button>
+        <button id="graphite" type="button" aria-pressed="true"><i class="dot" style="background:linear-gradient(90deg,#ded9d0 50%,#53514d 50%)"></i>Grey</button>
+        <button id="espresso" type="button" aria-pressed="false"><i class="dot" style="background:linear-gradient(90deg,#cbb19b 50%,#504036 50%)"></i>Brown</button>
       </div>
       <div class="tools" role="group" aria-label="Lighting">
         <button id="day" type="button" aria-pressed="true">Day</button>
@@ -337,7 +337,7 @@ model-viewer::part(default-progress-bar) { display: none; }
   </header>
 
   <div class="stage">
-    <model-viewer id="mv" data-model="parijat_house.glb?v=2026-12-24c" data-size="11645040" poster="poster.jpg?v=2026-12-24a" alt="पारिजात — exterior 3D model of a G+1 home with terrace"
+    <model-viewer id="mv" data-model="parijat_house.glb?v=2026-12-30a" data-size="14037692" poster="poster.jpg?v=2026-12-30a" alt="पारिजात — exterior 3D model of a G+1 home with terrace"
       camera-controls touch-action="pan-y" shadow-intensity="0" exposure="1.0"
       environment-image="sky_day.hdr" tone-mapping="neutral"
       camera-target="3.1m 3.9m 3m" camera-orbit="135deg 78deg 26m" field-of-view="32deg" min-camera-orbit="auto 5deg 2m" max-camera-orbit="auto 88deg 60m"
@@ -375,8 +375,8 @@ model-viewer::part(default-progress-bar) { display: none; }
     <div class="specs">
       <span class="label">Notes</span>
       <dl>
-        <div><dt>Facade</dt><dd id="n-facade">Warm beige walls, dark brown grooved name wall and bands, wood balcony ceiling</dd></div>
-        <div><dt>Feature tower</dt><dd id="n-tower">Light beige textured plaster, dark brown fin, light beige jaali lit from behind</dd></div>
+        <div><dt>Facade</dt><dd id="n-facade">Warm limestone and ivory walls, graphite grooved name wall and bands, walnut balcony ceiling</dd></div>
+        <div><dt>Feature tower</dt><dd id="n-tower">Limestone textured plaster, charcoal fin, charcoal jaali lit from behind</dd></div>
         <div><dt>Planters</dt><dd>Green corner with climber, hall window, Bedroom 1 and kitchen</dd></div>
         <div><dt>Terrace</dt><dd>Steel pergola, single steel rail, 2 × 500 L tanks</dd></div>
       </dl>
@@ -414,14 +414,14 @@ model-viewer::part(default-progress-bar) { display: none; }
   };
   // light calculated in Blender: sun and sky are in every wall's occlusion picture, the lamps in its emissive picture
   var LAMPS = { day: 0.35, night: 30 }, EXPOSURE = { day: 1.2, night: 0.15 }, TONE = { day: 'neutral', night: 'agx' };
-  // second colour set: paint name -> colour (linear), written by scripts/web_realistic_export.py
-  var GRAPHITE = {"CC_Name_Champagne": [0.4851, 0.3231, 0.1384], "CC_Plinth_Dark": [0.0688, 0.0668, 0.0592], "CC_Pot_Grey": [0.0865, 0.0823, 0.0742], "CF_Copper": [0.0296, 0.0307, 0.0284], "CF_Dark_Steel": [0.0296, 0.0307, 0.0284], "CP_Charcoal": [0.0932, 0.0887, 0.08], "GM_Frame_TB_Brown_CC_Charcoal": [0.0319, 0.0331, 0.0306], "GM_Ivory_TB_Taupe_Plaster_White": [0.7874, 0.7479, 0.6799], "GM_Ivory_TB_Taupe_Wh_White": [0.7874, 0.7479, 0.6799], "GM_Jaali_TB_Beige_Wh_White": [0.0319, 0.0331, 0.0306], "PB_Stainless": [0.0296, 0.0307, 0.0284], "TB_Beige_CC_Charcoal": [0.0319, 0.0331, 0.0306], "TB_Beige_Wh_White": [0.7874, 0.7479, 0.6799], "TB_Brown_CC_Charcoal": [0.0932, 0.0887, 0.08], "TB_Taupe_Plaster_White": [0.6296, 0.595, 0.523], "TB_Taupe_Plaster_White.001": [0.6296, 0.595, 0.523], "TB_Taupe_Wh_White": [0.6296, 0.595, 0.523], "TB_Taupe_Wh_White.001": [0.6296, 0.595, 0.523], "TW_Light_Grey": [0.6296, 0.595, 0.523], "TW_Line_Grey": [0.0865, 0.0823, 0.0742], "WEB_Groove": [0.16, 0.155, 0.145], "WEB_Plaster": [0.7079, 0.669, 0.588], "WEB_Wall": [0.1001, 0.0952, 0.0859], "Wh_Dark": [0.0296, 0.0307, 0.0284], "Wh_Wood": [0.0809, 0.0785, 0.0697], "Wood_Soffit": [0.2639, 0.1307, 0.0556]};
+  // grey colour set (the model itself carries the brown one): paint name -> colour (linear), written by scripts/web_realistic_export.py
+  var GRAPHITE = {"CC_Name_Champagne": [0.4851, 0.3231, 0.1384], "CC_Plinth_Dark": [0.0827, 0.0803, 0.0712], "CC_Pot_Grey": [0.1202, 0.1143, 0.1031], "CF_Copper": [0.0296, 0.0307, 0.0284], "CF_Dark_Steel": [0.0296, 0.0307, 0.0284], "CP_Charcoal": [0.0932, 0.0887, 0.08], "GM_Frame_TB_Brown_CC_Charcoal": [0.0319, 0.0331, 0.0306], "GM_Ivory_TB_Taupe_Plaster_White": [0.8989, 0.8538, 0.7762], "GM_Ivory_TB_Taupe_Wh_White": [0.8989, 0.8538, 0.7762], "GM_Jaali_TB_Beige_Wh_White": [0.0364, 0.0378, 0.035], "PB_Stainless": [0.0296, 0.0307, 0.0284], "TB_Beige_CC_Charcoal": [0.0319, 0.0331, 0.0306], "TB_Beige_Wh_White": [0.8989, 0.8538, 0.7762], "TB_Brown_CC_Charcoal": [0.0932, 0.0887, 0.08], "TB_Taupe_Plaster_White": [0.7187, 0.6793, 0.597], "TB_Taupe_Plaster_White.001": [0.7187, 0.6793, 0.597], "TB_Taupe_Wh_White": [0.7187, 0.6793, 0.597], "TB_Taupe_Wh_White.001": [0.7187, 0.6793, 0.597], "TW_Light_Grey": [0.7187, 0.6793, 0.597], "TW_Line_Grey": [0.0865, 0.0823, 0.0742], "WEB_Groove": [0.16, 0.155, 0.145], "WEB_Plaster": [0.7079, 0.669, 0.588], "WEB_Wall": [0.1001, 0.0952, 0.0859], "Wh_Dark": [0.0296, 0.0307, 0.0284], "Wh_Wood": [0.0865, 0.084, 0.0745], "Wood_Soffit": [0.2639, 0.1307, 0.0556]};
   var NOTES = {
-    espresso: [document.getElementById('n-facade').textContent, document.getElementById('n-tower').textContent],
-    graphite: ['Warm limestone and ivory walls, graphite grooved name wall and bands, walnut balcony ceiling', 'Limestone textured plaster, charcoal fin, charcoal jaali lit from behind']
+    graphite: [document.getElementById('n-facade').textContent, document.getElementById('n-tower').textContent],
+    espresso: ['Warm beige walls, dark brown grooved name wall and bands, wood balcony ceiling', 'Light beige textured plaster, dark brown fin, light beige jaali lit from behind']
   };
   GRAPHITE.WEB_Groove = [0.16, 0.155, 0.145];   // groove lines on the tower
-  var colour = /[?&]colour=graphite\b/.test(location.search) ? 'graphite' : 'espresso';
+  var colour = /[?&]colour=(brown|espresso)\b/.test(location.search) ? 'espresso' : 'graphite';   // grey first; ?colour=brown opens the other
   var paint = {};
   var orig = {};
   var night = false;
@@ -448,7 +448,7 @@ model-viewer::part(default-progress-bar) { display: none; }
     colour = c;
     applyColour();
     apply();
-    try { history.replaceState(null, '', c === 'graphite' ? '?colour=graphite' : location.pathname); } catch (e) { /* address stays as it is */ }
+    try { history.replaceState(null, '', c === 'espresso' ? '?colour=brown' : location.pathname); } catch (e) { /* address stays as it is */ }
   }
 
   function apply() {
@@ -537,6 +537,7 @@ model-viewer::part(default-progress-bar) { display: none; }
   ['gesturestart', 'gesturechange'].forEach(function (n) { stage.addEventListener(n, function (e) { e.preventDefault(); }, { passive: false }); });
   stage.addEventListener('touchmove', function (e) { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
 
+  applyColour();   // buttons and notes are right while the model still loads
   mv.addEventListener('load', function () { applyColour(); apply(); });
   document.getElementById('espresso').addEventListener('click', function () { setColour('espresso'); });
   document.getElementById('graphite').addEventListener('click', function () { setColour('graphite'); });
